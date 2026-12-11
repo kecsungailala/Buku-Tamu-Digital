@@ -237,7 +237,7 @@ async function boot() {
   const cached = readCache();
   if (cached) {
     build(cached); checkLocation();
-    apiGet('config').then(r => { if (JSON.stringify(r.config) !== JSON.stringify(cached)) { writeCache(r.config); build(r.config); } }).catch(() => {});
+    apiGet('config').then(r => { if (JSON.stringify(r.config) !== JSON.stringify(cached)) { const lokBeda = JSON.stringify(r.config.LOKASI) !== JSON.stringify(cached.LOKASI); writeCache(r.config); build(r.config); if (lokBeda) checkLocation(); } }).catch(() => {});
     return;
   }
   gate('spin', '⏳', 'Memuat…', 'Mohon tunggu sebentar.', false);
