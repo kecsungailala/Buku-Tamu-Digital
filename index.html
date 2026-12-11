@@ -98,7 +98,7 @@ $('#sambutan').textContent = SAMBUTAN_DEFAULT;
 function build(c) {
   $('#atas').textContent = c.INSTANSI_ATAS;
   $('#kantor').textContent = c.NAMA_KANTOR;
-  $('#foot').innerHTML = '© ' + new Date().getFullYear() + ' ' + esc(c.NAMA_KANTOR) + ' • <a href="admin.html">Admin</a>';
+  $('#foot').innerHTML = '© ' + new Date().getFullYear() + ' Tim Inovasi ' + esc(c.NAMA_KANTOR) + ' • <a href="admin.html">Admin</a>';
   document.title = 'Buku Tamu Digital - ' + c.NAMA_KANTOR;
   const t = c.tampilan || {};
   $('#sambutan').textContent = t.sambutan || SAMBUTAN_DEFAULT;

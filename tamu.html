@@ -221,7 +221,7 @@ function build(c) {
   CFG = c; LOK = c.LOKASI || {};
   $('#atas').textContent = c.INSTANSI_ATAS;
   $('#kantor').textContent = c.NAMA_KANTOR;
-  $('#foot').textContent = '© ' + new Date().getFullYear() + ' ' + c.NAMA_KANTOR + ' • BerAKHLAK';
+  $('#foot').textContent = '© ' + new Date().getFullYear() + ' Tim Inovasi ' + c.NAMA_KANTOR + ' • BerAKHLAK';
   document.title = 'Buku Tamu Digital - ' + c.NAMA_KANTOR;
   $('#chips').innerHTML = c.KEPERLUAN.map(k => '<button type="button" class="chip' + (k === S.kep ? ' sel' : '') + '" data-v="' + esc(k) + '">' + esc(k) + '</button>').join('');
   const cur = $('#bertemu').value;
