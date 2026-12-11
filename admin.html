@@ -231,7 +231,7 @@ function initFilters() {
   else { $('#fBln').value = curB; $('#fThn').value = curT; }
 }
 
-function top(rows, key, n) {
+function topList(rows, key, n) {
   const m = {};
   rows.forEach(r => { const k = r[key] || ''; if (k) m[k] = (m[k] || 0) + 1; });
   return Object.keys(m).map(k => [k, m[k]]).sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -261,8 +261,8 @@ function render() {
     return '<div class="col' + (d === TODAY ? ' td' : '') + '"><i>' + (c || '') + '</i><u style="height:' + Math.round(c / mx * 100) + '%"></u><small>' + p[2] + '/' + p[1] + '</small></div>';
   }).join('');
 
-  bars($('#topKep'), top(per, 'keperluan', 6));
-  bars($('#topBrt'), top(per, 'bertemu', 6));
+  bars($('#topKep'), topList(per, 'keperluan', 6));
+  bars($('#topBrt'), topList(per, 'bertemu', 6));
   renderTable();
 }
 
