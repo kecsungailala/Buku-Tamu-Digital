@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3440">
+<title>Selamat Datang - Buku Tamu Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--t1:#0d3440;--t2:#1b6477;--t3:#2a8aa0;--gold:#f2c14e;--gold2:#e0a526}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#fff;min-height:100vh;min-height:100dvh;
+  background:linear-gradient(160deg,var(--t1) 0%,var(--t2) 60%,#12505f 100%) fixed;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(40px);z-index:0;pointer-events:none;animation:float 14s ease-in-out infinite}
+.b1{width:380px;height:380px;right:-140px;top:-100px;background:rgba(242,193,78,.32)}
+.b2{width:340px;height:340px;left:-140px;bottom:-100px;background:rgba(42,138,160,.5);animation-delay:-6s}
+@keyframes float{50%{transform:translate(24px,-28px) scale(1.08)}}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:20px 18px 18px}
+.top{display:flex;align-items:center;gap:12px}
+.logo{flex:0 0 auto;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.logo svg{width:30px;height:30px}
+.logo.has{background:#fff;padding:5px}
+.logo.has img{width:100%;height:100%;object-fit:contain;border-radius:11px}
+.who .sup{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.85;font-weight:600}
+.who .kn{font-size:15px;font-weight:800;margin-top:2px}
+.badge{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:26px 0 10px;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+.hello{font-size:15px;font-weight:600;opacity:.9;letter-spacing:.02em;animation:up .6s both}
+h1{font-size:clamp(32px,9vw,46px);font-weight:800;line-height:1.1;margin:8px 0 6px;animation:up .6s .08s both}
+h1 .g{display:block;background:linear-gradient(90deg,var(--gold),#ffe29a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.lead{font-size:14.5px;line-height:1.6;opacity:.92;max-width:400px;margin:10px auto 0;font-weight:500;animation:up .6s .16s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.clock{margin:22px auto 0;padding:12px 26px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);animation:up .6s .24s both}
+.clock .tm{font-size:34px;font-weight:800;letter-spacing:.04em;line-height:1}
+.clock .dt{font-size:12.5px;font-weight:600;opacity:.88;margin-top:5px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:26px auto 0;padding:18px 34px;border-radius:20px;font:inherit;font-size:17px;font-weight:800;color:#4a3200;text-decoration:none;text-shadow:none;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 14px 34px rgba(224,165,38,.45);animation:up .6s .32s both,glow 2.4s 1s infinite}
+.cta:active{transform:scale(.97)}
+.cta svg{width:22px;height:22px}
+@keyframes glow{0%,100%{box-shadow:0 14px 34px rgba(224,165,38,.45)}50%{box-shadow:0 14px 44px rgba(242,193,78,.8),0 0 0 8px rgba(242,193,78,.14)}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:28px;animation:up .6s .4s both;text-shadow:none}
+.stp{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:13px 6px 11px;backdrop-filter:blur(6px)}
+.stp i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 7px;border-radius:50%;background:rgba(242,193,78,.95);color:#4a3200;font-style:normal;font-weight:800;font-size:14px}
+.stp b{display:block;font-size:12px;font-weight:700}
+.stp small{display:block;font-size:10.5px;opacity:.8;margin-top:2px;font-weight:500}
+footer{text-align:center;font-size:11.5px;opacity:.75;padding-top:20px}
+footer a{color:#fff;text-decoration:none;font-weight:700;opacity:.85}
+@media(min-height:760px){.hero{padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap">
+  <div class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0d3440" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M10 11h4"/></svg></div>
+    <div class="who"><div class="sup" id="atas">Pemerintahan Kabupaten Indragiri Hulu</div><div class="kn" id="kantor">Kantor Camat Sungai Lala</div></div>
+    <div class="badge">BerAKHLAK</div>
+  </div>
+
+  <main class="hero">
+    <div class="hello" id="hello">Selamat datang</div>
+    <h1>Buku Tamu<span class="g">Digital</span></h1>
+    <p class="lead" id="sambutan"></p>
+    <div class="clock"><div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div></div>
+    <a class="cta" href="tamu.html">Isi Buku Tamu
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <div class="steps">
+      <div class="stp"><i>1</i><b>Isi Data</b><small>Nama &amp; keperluan</small></div>
+      <div class="stp"><i>2</i><b>Foto &amp; TTD</b><small>Selfie &amp; tanda tangan</small></div>
+      <div class="stp"><i>3</i><b>Selesai</b><small>Tunggu dilayani</small></div>
+    </div>
+  </main>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+function tick() {
+  const d = new Date(), h = d.getHours();
+  $('#hello').textContent = (h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam') + ', selamat datang di';
+  $('#tm').textContent = p2(h) + ':' + p2(d.getMinutes());
+  $('#dt').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear();
+}
+tick(); setInterval(tick, 15000);
+$('#sambutan').textContent = SAMBUTAN_DEFAULT;
+
+function build(c) {
+  $('#atas').textContent = c.INSTANSI_ATAS;
+  $('#kantor').textContent = c.NAMA_KANTOR;
+  $('#foot').innerHTML = '© ' + new Date().getFullYear() + ' ' + esc(c.NAMA_KANTOR) + ' • <a href="admin.html">Admin</a>';
+  document.title = 'Buku Tamu Digital - ' + c.NAMA_KANTOR;
+  const t = c.tampilan || {};
+  $('#sambutan').textContent = t.sambutan || SAMBUTAN_DEFAULT;
+  applyTheme(t.pembuka);
+  setLogo(t.logoUrl);
+}
+function readCache() { try { return JSON.parse(localStorage.getItem('bt_cfg')); } catch (e) { return null; } }
+
+(async function boot() {
+  $('#foot').innerHTML = '<a href="admin.html">Admin</a>';
+  const cached = readCache();
+  if (cached) build(cached);
+  try {
+    const r = await apiGet('config');
+    if (JSON.stringify(r.config) !== JSON.stringify(cached)) {
+      try { localStorage.setItem('bt_cfg', JSON.stringify(r.config)); } catch (e) {}
+      build(r.config);
+    }
+  } catch (e) { /* halaman tetap tampil dengan tampilan bawaan */ }
+})();
+</script>
+</body>
+</html>
