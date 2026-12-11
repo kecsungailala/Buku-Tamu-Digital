@@ -47,9 +47,9 @@ function bgCss(slot) {
 function applyTheme(slot) { document.body.style.background = bgCss(slot); }
 function setLogo(url) {
   $$('.logo').forEach(el => {
-    if (el.dataset.orig == null) el.dataset.orig = el.innerHTML;
+    if (el.dataset.orig == null) { el.dataset.orig = el.innerHTML; el.dataset.cls = el.className; }
     if (url) { el.innerHTML = '<img src="' + esc(url) + '" alt="Logo">'; el.classList.add('has'); }
-    else { el.innerHTML = el.dataset.orig; el.classList.remove('has'); }
+    else { el.innerHTML = el.dataset.orig; el.className = el.dataset.cls; }
   });
 }
 

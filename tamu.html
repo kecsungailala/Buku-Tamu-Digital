@@ -2,6 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Buku Tamu">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Isi Buku Tamu - Digital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -105,9 +112,7 @@ footer{text-align:center;color:rgba(255,255,255,.75);font-size:12px;margin-top:2
 <div class="wrap">
   <header>
     <a class="home" href="index.html">‹ Beranda</a>
-    <div class="logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#0d3440" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M10 11h4"/></svg>
-    </div>
+    <div class="logo has"><img src="logo.png" alt="Lambang Kabupaten Indragiri Hulu"></div>
     <div class="sup" id="atas">Pemerintahan Kabupaten Indragiri Hulu</div>
     <h1>Buku Tamu <span>Digital</span></h1>
     <div class="sub" id="kantor"></div>
@@ -430,5 +435,6 @@ $('#again').onclick = reset;
 
 boot();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
