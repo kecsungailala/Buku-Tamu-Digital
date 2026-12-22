@@ -90,6 +90,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--t3);background:#fff;b
 .gate.warn .gi{background:#fdeaea}
 .gate.spin .gi{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 14px rgba(42,138,160,.12)}}
+.mapbox{position:relative;height:230px;border-radius:16px;overflow:hidden;background:#dbe7ea;margin:0 0 6px;text-align:left}
+.mapbox .tiles{position:absolute;inset:0}
+.mapbox .tiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .attr{position:absolute;right:4px;bottom:2px;font-size:9.5px;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;color:#333}
+.mapbox .attr a{color:#333;text-decoration:none}
+.mapleg{font-size:11.5px;color:var(--mut);margin:0 0 14px;text-align:center;line-height:1.5}
+.mapleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:-1px}
+.mapleg i.b{border-radius:2px;border:2px dashed #12805c;background:rgba(31,160,110,.15);width:16px;height:10px;margin-left:0}
+.maptoggle{display:block;width:100%;font:inherit;font-size:13px;font-weight:700;color:var(--t2,#1f7a8c);background:#eef6f8;border:0;border-radius:12px;padding:10px;margin:0 0 12px;cursor:pointer}
 .gate h2{font-size:19px}
 .gate p{font-size:13.5px;color:var(--mut);line-height:1.55;margin:8px 0 16px}
 .check{width:92px;height:92px;margin:0 auto 14px;border-radius:50%;background:var(--ok);display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
@@ -123,11 +133,16 @@ footer{text-align:center;color:rgba(255,255,255,.75);font-size:12px;margin-top:2
     <div class="gi" id="gIcon">📍</div>
     <h2 id="gTitle">Memuat…</h2>
     <p id="gText">Mohon tunggu sebentar.</p>
+    <div class="mapbox" id="gMap" style="display:none"></div>
+    <div class="mapleg" id="gLeg" style="display:none"></div>
     <button class="btn pri" id="gRetry" type="button" style="display:none;width:100%">Coba lagi</button>
   </div>
 
   <div class="card" id="card" style="display:none">
     <div class="greet" id="greet"></div>
+    <button class="maptoggle" id="mapToggle" type="button" style="display:none">📍 Lihat posisi saya di peta</button>
+    <div class="mapbox" id="cMap" style="display:none"></div>
+    <div class="mapleg" id="cLeg" style="display:none"></div>
     <div class="stepper" id="stepper">
       <div class="dot on"><i>1</i><small>Data Diri</small></div><div class="bar"><b></b></div>
       <div class="dot"><i>2</i><small>Keperluan</small></div><div class="bar"><b></b></div>
@@ -328,6 +343,26 @@ function distM(a, b, c, d) {
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLo / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
+function dalamPoligon(lat, lng, poly) {
+  let in_ = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+    if (((yi > lat) !== (yj > lat)) && (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi)) in_ = !in_;
+  }
+  return in_;
+}
+function jarakKeTepi(lat, lng, poly) {
+  const k = 111320, kx = k * Math.cos(lat * Math.PI / 180);
+  let min = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const ax = (poly[j][1] - lng) * kx, ay = (poly[j][0] - lat) * k, bx = (poly[i][1] - lng) * kx, by = (poly[i][0] - lat) * k;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let tt = l2 ? -(ax * dx + ay * dy) / l2 : 0; tt = Math.max(0, Math.min(1, tt));
+    const d = Math.hypot(ax + tt * dx, ay + tt * dy);
+    if (d < min) min = d;
+  }
+  return min;
+}
 function getPos(maxAge) {
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej({ code: 0 });
@@ -341,20 +376,91 @@ function gate(state, icon, title, text, retry) {
   $('#gIcon').textContent = icon; $('#gTitle').textContent = title; $('#gText').textContent = text;
   $('#gRetry').style.display = retry ? '' : 'none';
 }
+/* ---------- peta kecil: batas wilayah + posisi tamu (tanpa pustaka, ubin OpenStreetMap) ---------- */
+function merc(lat, lng, z) {
+  const s = 256 * Math.pow(2, z), sn = Math.sin(lat * Math.PI / 180);
+  return [(lng + 180) / 360 * s, (0.5 - Math.log((1 + sn) / (1 - sn)) / (4 * Math.PI)) * s];
+}
+function drawMap(el, leg, pos, state) {
+  const poly = (LOK.MODE === 'KECAMATAN' && LOK.WILAYAH && LOK.WILAYAH.length > 2) ? LOK.WILAYAH : null;
+  const pts = poly ? poly.slice() : [];
+  const hasOffice = isFinite(LOK.LAT) && isFinite(LOK.LNG) && (LOK.LAT || LOK.LNG);
+  if (hasOffice) pts.push([LOK.LAT, LOK.LNG]);
+  if (!poly && hasOffice) { const d = (LOK.RADIUS_M || 200) / 111320; pts.push([LOK.LAT + d, LOK.LNG + d], [LOK.LAT - d, LOK.LNG - d]); }
+  if (pos) pts.push([pos.lat, pos.lng]);
+  if (!pts.length) { el.style.display = 'none'; leg.style.display = 'none'; return; }
+  el.style.display = ''; leg.style.display = '';
+  const W = el.clientWidth || 320, H = el.clientHeight || 230;
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+  const maxLa = Math.max.apply(null, la), minLa = Math.min.apply(null, la), minLo = Math.min.apply(null, lo), maxLo = Math.max.apply(null, lo);
+  let z = 17;
+  for (; z > 3; z--) {
+    const a = merc(maxLa, minLo, z), b = merc(minLa, maxLo, z);
+    if (b[0] - a[0] <= W - 36 && b[1] - a[1] <= H - 36) break;
+  }
+  const a = merc(maxLa, minLo, z), b = merc(minLa, maxLo, z);
+  const ox = (a[0] + b[0]) / 2 - W / 2, oy = (a[1] + b[1]) / 2 - H / 2;
+  const proj = (x, y) => { const q = merc(x, y, z); return [q[0] - ox, q[1] - oy]; };
+  const n = Math.pow(2, z), x0 = Math.floor(ox / 256), x1 = Math.floor((ox + W) / 256), y0 = Math.floor(oy / 256), y1 = Math.floor((oy + H) / 256);
+  let html = '<div class="tiles">';
+  for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) {
+    if (ty < 0 || ty >= n) continue;
+    html += '<img alt="" draggable="false" onerror="this.style.display=\'none\'" src="https://tile.openstreetmap.org/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png" style="left:' + (tx * 256 - ox).toFixed(1) + 'px;top:' + (ty * 256 - oy).toFixed(1) + 'px">';
+  }
+  html += '</div><svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+  const mpp = 156543.03 * Math.cos((hasOffice ? LOK.LAT : (pos ? pos.lat : 0)) * Math.PI / 180) / Math.pow(2, z);
+  if (poly) {
+    html += '<path d="M' + poly.map(p => proj(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z" fill="rgba(31,160,110,.13)" stroke="#12805c" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/>';
+  } else if (hasOffice) {
+    const c = proj(LOK.LAT, LOK.LNG);
+    html += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + ((LOK.RADIUS_M || 200) / mpp).toFixed(1) + '" fill="rgba(31,160,110,.13)" stroke="#12805c" stroke-width="2.5" stroke-dasharray="7 5"/>';
+  }
+  if (hasOffice) {
+    const c = proj(LOK.LAT, LOK.LNG);
+    html += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="6.5" fill="#f2a541" stroke="#fff" stroke-width="2.5"/>';
+  }
+  if (pos) {
+    const c = proj(pos.lat, pos.lng), col = state === 'in' ? '#16a34a' : (state === 'out' ? '#dc2626' : '#f59e0b');
+    const ar = Math.min(Math.max((pos.acc || 0) / mpp, 0), 140);
+    if (ar > 8) html += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + ar.toFixed(1) + '" fill="' + col + '" fill-opacity=".14" stroke="' + col + '" stroke-opacity=".45"/>';
+    html += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="3"/>';
+  }
+  html += '</svg><div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>';
+  el.innerHTML = html;
+  leg.innerHTML = (poly ? '<i class="b"></i>Batas Kecamatan Sungai Lala' : '<i class="b"></i>Area kantor') + (hasOffice ? '<i style="background:#f2a541"></i>Kantor' : '') + (pos ? '<i style="background:' + (state === 'in' ? '#16a34a' : (state === 'out' ? '#dc2626' : '#f59e0b')) + '"></i>Posisi Anda' : '');
+}
+let LASTPOS = null;
+$('#mapToggle').onclick = () => {
+  const m = $('#cMap'), open = m.style.display === 'none';
+  if (open && LASTPOS) { drawMap(m, $('#cLeg'), LASTPOS, 'in'); $('#mapToggle').textContent = '✕ Tutup peta'; }
+  else { m.style.display = 'none'; $('#cLeg').style.display = 'none'; $('#mapToggle').textContent = '📍 Lihat posisi saya di peta'; }
+};
 async function checkLocation() {
   if (!LOK.AKTIF) { $('#gate').className = 'gate'; $('#card').style.display = ''; return; }
-  $('#card').style.display = 'none';
-  gate('spin', '📍', 'Memeriksa lokasi…', 'Mohon izinkan akses lokasi agar kami memastikan Anda berada di area kantor.', false);
+  $('#card').style.display = 'none'; $('#mapToggle').style.display = 'none'; $('#cMap').style.display = 'none'; $('#cLeg').style.display = 'none';
+  drawMap($('#gMap'), $('#gLeg'), null, '');
+  gate('spin', '📍', 'Memeriksa lokasi…', 'Mohon izinkan akses lokasi agar kami memastikan Anda berada di wilayah Kecamatan Sungai Lala.', false);
   try {
     const p = await getPos(0);
+    LASTPOS = p;
     if (p.acc > LOK.MAX_AKURASI_M) {
+      drawMap($('#gMap'), $('#gLeg'), p, 'weak');
       return gate('warn', '📡', 'Sinyal GPS lemah', 'Akurasi lokasi kurang baik (±' + Math.round(p.acc) + ' m). Dekati jendela/area terbuka lalu coba lagi.', true);
     }
-    const j = distM(p.lat, p.lng, LOK.LAT, LOK.LNG);
-    if (j > LOK.RADIUS_M + Math.min(p.acc, LOK.TOLERANSI_M)) {
-      return gate('warn', '🚫', 'Anda di luar area kantor', 'Posisi Anda sekitar ' + Math.round(j) + ' m dari kantor. Buku tamu hanya bisa diisi saat berada di ' + CFG.NAMA_KANTOR + '.', true);
+    if (LOK.MODE === 'KECAMATAN' && LOK.WILAYAH && LOK.WILAYAH.length > 2) {
+      if (!dalamPoligon(p.lat, p.lng, LOK.WILAYAH) && jarakKeTepi(p.lat, p.lng, LOK.WILAYAH) > Math.min(p.acc, LOK.TOLERANSI_TEPI_M || 0)) {
+        drawMap($('#gMap'), $('#gLeg'), p, 'out');
+        return gate('warn', '🚫', 'Anda di luar wilayah kecamatan', 'Buku tamu hanya bisa diisi saat berada di dalam wilayah Kecamatan Sungai Lala.', true);
+      }
+    } else {
+      const j = distM(p.lat, p.lng, LOK.LAT, LOK.LNG);
+      if (j > LOK.RADIUS_M + Math.min(p.acc, LOK.TOLERANSI_M)) {
+        drawMap($('#gMap'), $('#gLeg'), p, 'out');
+        return gate('warn', '🚫', 'Anda di luar area kantor', 'Posisi Anda sekitar ' + Math.round(j) + ' m dari kantor. Buku tamu hanya bisa diisi saat berada di ' + CFG.NAMA_KANTOR + '.', true);
+      }
     }
     $('#gate').className = 'gate'; $('#card').style.display = '';
+    $('#mapToggle').style.display = ''; $('#mapToggle').textContent = '📍 Lihat posisi saya di peta';
   } catch (e) {
     const denied = e && e.code === 1;
     gate('warn', '🔒', denied ? 'Izin lokasi ditolak' : 'Lokasi tidak terdeteksi',
